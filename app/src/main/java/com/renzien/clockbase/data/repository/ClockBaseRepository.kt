@@ -1,5 +1,6 @@
 package com.renzien.clockbase.data.repository
 
+import com.renzien.clockbase.data.model.AnnouncementItem
 import com.renzien.clockbase.data.model.AttendanceRecord
 import com.renzien.clockbase.data.model.CompanyConfig
 import com.renzien.clockbase.data.model.Employee
@@ -66,6 +67,9 @@ class ClockBaseRepository(
 
     suspend fun loadCompanyConfig(code: String = "RNZ-2026"): Result<CompanyConfig> =
         firestoreService.getCompanyConfig(code)
+
+    suspend fun getAnnouncements(): Result<List<AnnouncementItem>> =
+        firestoreService.getAnnouncements()
 
     suspend fun clockInWithSelfie(
         record: AttendanceRecord,

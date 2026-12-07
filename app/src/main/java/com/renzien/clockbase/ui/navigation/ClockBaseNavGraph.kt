@@ -2,34 +2,15 @@ package com.renzien.clockbase.ui.navigation
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Logout
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.renzien.clockbase.ui.components.ClockBaseCard
-import com.renzien.clockbase.ui.components.ClockBaseSecondaryButton
-import com.renzien.clockbase.ui.components.ClockBaseStatusBadge
-import com.renzien.clockbase.ui.motion.AnimatedCheckmarkCircle
+import androidx.navigation.navArgument
 import com.renzien.clockbase.ui.motion.ClockBaseMotion
 import com.renzien.clockbase.ui.screens.auth.AuthViewModel
 import com.renzien.clockbase.ui.screens.auth.ForgotPasswordScreen
@@ -38,7 +19,10 @@ import com.renzien.clockbase.ui.screens.auth.OnboardingScreen
 import com.renzien.clockbase.ui.screens.auth.OtpVerificationScreen
 import com.renzien.clockbase.ui.screens.auth.SignUpScreen
 import com.renzien.clockbase.ui.screens.auth.SplashScreen
-import com.renzien.clockbase.ui.theme.ClockBaseColors
+import com.renzien.clockbase.ui.screens.home.HomeViewModel
+import com.renzien.clockbase.ui.screens.home.MainShellScreen
+import com.renzien.clockbase.ui.screens.home.ModuleStagePreviewScreen
+import com.renzien.clockbase.ui.screens.home.NotificationScreen
 
 object Routes {
     const val SPLASH = "splash"
@@ -48,15 +32,21 @@ object Routes {
     const val FORGOT_PASSWORD = "forgot_password"
     const val OTP = "otp"
     const val DASHBOARD = "dashboard"
+    const val NOTIFICATIONS = "notifications"
+    const val MODULE_PREVIEW = "module_preview/{moduleKey}"
+
+    fun modulePreview(key: String) = "module_preview/$key"
 }
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ClockBaseNavGraph(
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel = viewModel(),
+    homeViewModel: HomeViewModel = viewModel()
 ) {
     val navController = rememberNavController()
     val authState by authViewModel.uiState.collectAsState()
+    val homeState by homeViewModel.uiState.collectAsState()
 
     SharedTransitionLayout {
         NavHost(
@@ -146,50 +136,39 @@ fun ClockBaseNavGraph(
                 )
             }
 
-            // Placeholder Dashboard sementara untuk uji Login & Logout Firebase di Tahap 3
-            // (Akan diganti penuh dengan BerandaScreen di Tahap 4!)
             composable(Routes.DASHBOARD) {
-                LaunchedEffect(Unit) { authViewModel.loadExistingSession() }
-                val emp = authState.currentEmployee
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(ClockBaseColors.IceCyan)
-                        .safeDrawingPadding()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    AnimatedCheckmarkCircle(size = 92.dp)
-                    Spacer(Modifier.height(16.dp))
-                    Text("Login Firebase Berhasil!", style = MaterialTheme.typography.headlineMedium)
-                    Spacer(Modifier.height(12.dp))
-                    ClockBaseCard {
-                        ClockBaseStatusBadge(
-                            text = "Sesi Aktif · Firebase Auth",
-                            backgroundColor = ClockBaseColors.SuccessBg,
-                            contentColor = ClockBaseColors.SuccessText,
-                            icon = Icons.Rounded.CheckCircle
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(emp?.fullName ?: "Carlene Lim Haris", style = MaterialTheme.typography.titleMedium)
-                        Text(emp?.email ?: "carlene.lim@renzien.id", style = MaterialTheme.typography.bodyMedium)
-                        Text("Perusahaan: ${emp?.companyName ?: "PT. Renzien Interactive"}", style = MaterialTheme.typography.labelMedium)
-                    }
-                    Spacer(Modifier.height(20.dp))
-                    ClockBaseSecondaryButton(
-                        text = "Keluar (Uji Logout)",
-                        leadingIcon = Icons.Rounded.Logout,
-                        accentColor = ClockBaseColors.ErrorText,
-                        onClick = {
-                            authViewModel.logout {
-                                navController.navigate(Routes.LOGIN) {
-                                    popUpTo(Routes.DASHBOARD) { inclusive = true }
-                                }
+                MainShellScreen(
+                    homeViewModel = homeViewModel,
+                    onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+                    onOpenModule = { key -> navController.navigate(Routes.modulePreview(key)) },
+                    onLogout = {
+                        authViewModel.logout {
+                            navController.navigate(Routes.LOGIN) {
+                                popUpTo(Routes.DASHBOARD) { inclusive = true }
                             }
                         }
-                    )
-                }
+                    }
+                )
+            }
+
+            composable(Routes.NOTIFICATIONS) {
+                NotificationScreen(
+                    uiState = homeState,
+                    onBack = { navController.popBackStack() },
+                    onMarkRead = homeViewModel::markNotificationRead,
+                    onMarkAllRead = homeViewModel::markAllNotificationsRead
+                )
+            }
+
+            composable(
+                route = Routes.MODULE_PREVIEW,
+                arguments = listOf(navArgument("moduleKey") { type = NavType.StringType })
+            ) { entry ->
+                val key = entry.arguments?.getString("moduleKey").orEmpty()
+                ModuleStagePreviewScreen(
+                    moduleKey = key,
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
     }
