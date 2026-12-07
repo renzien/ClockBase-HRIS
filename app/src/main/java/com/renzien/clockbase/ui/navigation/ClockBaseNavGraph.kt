@@ -12,6 +12,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.renzien.clockbase.ui.motion.ClockBaseMotion
+import com.renzien.clockbase.ui.screens.attendance.AttendanceCameraScreen
+import com.renzien.clockbase.ui.screens.attendance.AttendanceConfirmScreen
+import com.renzien.clockbase.ui.screens.attendance.AttendanceHistoryScreen
+import com.renzien.clockbase.ui.screens.attendance.AttendanceSuccessScreen
+import com.renzien.clockbase.ui.screens.attendance.AttendanceViewModel
 import com.renzien.clockbase.ui.screens.auth.AuthViewModel
 import com.renzien.clockbase.ui.screens.auth.ForgotPasswordScreen
 import com.renzien.clockbase.ui.screens.auth.LoginScreen
@@ -33,6 +38,10 @@ object Routes {
     const val OTP = "otp"
     const val DASHBOARD = "dashboard"
     const val NOTIFICATIONS = "notifications"
+    const val ATTENDANCE_CAMERA = "attendance_camera"
+    const val ATTENDANCE_CONFIRM = "attendance_confirm"
+    const val ATTENDANCE_SUCCESS = "attendance_success"
+    const val ATTENDANCE_HISTORY = "attendance_history"
     const val MODULE_PREVIEW = "module_preview/{moduleKey}"
 
     fun modulePreview(key: String) = "module_preview/$key"
@@ -42,11 +51,13 @@ object Routes {
 @Composable
 fun ClockBaseNavGraph(
     authViewModel: AuthViewModel = viewModel(),
-    homeViewModel: HomeViewModel = viewModel()
+    homeViewModel: HomeViewModel = viewModel(),
+    attendanceViewModel: AttendanceViewModel = viewModel()
 ) {
     val navController = rememberNavController()
     val authState by authViewModel.uiState.collectAsState()
     val homeState by homeViewModel.uiState.collectAsState()
+    val attendanceState by attendanceViewModel.uiState.collectAsState()
 
     SharedTransitionLayout {
         NavHost(
@@ -140,7 +151,20 @@ fun ClockBaseNavGraph(
                 MainShellScreen(
                     homeViewModel = homeViewModel,
                     onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
-                    onOpenModule = { key -> navController.navigate(Routes.modulePreview(key)) },
+                    onOpenModule = { key ->
+                        when (key) {
+                            "camera" -> {
+                                attendanceViewModel.prepareAttendanceSession(
+                                    employee = homeState.employee,
+                                    companyConfig = homeState.companyConfig,
+                                    todayAttendance = homeState.todayAttendance
+                                )
+                                navController.navigate(Routes.ATTENDANCE_CAMERA)
+                            }
+                            "absensi" -> navController.navigate(Routes.ATTENDANCE_HISTORY)
+                            else -> navController.navigate(Routes.modulePreview(key))
+                        }
+                    },
                     onLogout = {
                         authViewModel.logout {
                             navController.navigate(Routes.LOGIN) {
@@ -157,6 +181,60 @@ fun ClockBaseNavGraph(
                     onBack = { navController.popBackStack() },
                     onMarkRead = homeViewModel::markNotificationRead,
                     onMarkAllRead = homeViewModel::markAllNotificationsRead
+                )
+            }
+
+            composable(Routes.ATTENDANCE_CAMERA) {
+                AttendanceCameraScreen(
+                    isClockOutMode = attendanceState.isClockOutMode,
+                    onBack = { navController.popBackStack() },
+                    onPhotoCaptured = { file ->
+                        attendanceViewModel.onPhotoCaptured(file)
+                        navController.navigate(Routes.ATTENDANCE_CONFIRM)
+                    }
+                )
+            }
+
+            composable(Routes.ATTENDANCE_CONFIRM) {
+                AttendanceConfirmScreen(
+                    viewModel = attendanceViewModel,
+                    onBackToCamera = { navController.popBackStack() },
+                    onSuccess = {
+                        navController.navigate(Routes.ATTENDANCE_SUCCESS) {
+                            popUpTo(Routes.ATTENDANCE_CAMERA) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            composable(Routes.ATTENDANCE_SUCCESS) {
+                AttendanceSuccessScreen(
+                    viewModel = attendanceViewModel,
+                    onReturnDashboard = {
+                        homeViewModel.loadDashboardData()
+                        navController.popBackStack(Routes.DASHBOARD, inclusive = false)
+                    },
+                    onOpenHistory = {
+                        homeViewModel.loadDashboardData()
+                        navController.navigate(Routes.ATTENDANCE_HISTORY) {
+                            popUpTo(Routes.DASHBOARD) { inclusive = false }
+                        }
+                    }
+                )
+            }
+
+            composable(Routes.ATTENDANCE_HISTORY) {
+                AttendanceHistoryScreen(
+                    viewModel = attendanceViewModel,
+                    onBack = { navController.popBackStack() },
+                    onGoToCamera = {
+                        attendanceViewModel.prepareAttendanceSession(
+                            employee = homeState.employee,
+                            companyConfig = homeState.companyConfig,
+                            todayAttendance = homeState.todayAttendance
+                        )
+                        navController.navigate(Routes.ATTENDANCE_CAMERA)
+                    }
                 )
             }
 

@@ -18,6 +18,25 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val localPropsMap = rootProject.file("local.properties")
+            .takeIf { it.exists() }
+            ?.readLines()
+            ?.mapNotNull { line ->
+                val trimmed = line.trim()
+                if (trimmed.isEmpty() || trimmed.startsWith("#") || !trimmed.contains("=")) {
+                    null
+                } else {
+                    val idx = trimmed.indexOf('=')
+                    trimmed.substring(0, idx).trim() to trimmed.substring(idx + 1).trim()
+                }
+            }
+            ?.toMap()
+            ?: emptyMap()
+        val cfMediaUrl = localPropsMap["CLOUDFLARE_MEDIA_URL"] ?: "https://clockbase-media.pages.dev"
+        val cfUploadSecret = localPropsMap["CLOUDFLARE_UPLOAD_SECRET"] ?: ""
+        buildConfigField("String", "CLOUDFLARE_MEDIA_URL", "\"$cfMediaUrl\"")
+        buildConfigField("String", "CLOUDFLARE_UPLOAD_SECRET", "\"$cfUploadSecret\"")
     }
 
     buildTypes {
@@ -34,6 +53,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

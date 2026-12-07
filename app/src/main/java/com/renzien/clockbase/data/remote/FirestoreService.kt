@@ -53,11 +53,11 @@ class FirestoreService(
     suspend fun getAttendanceHistory(uid: String): Result<List<AttendanceRecord>> = runCatching {
         db.collection("attendances")
             .whereEqualTo("employeeUid", uid)
-            .orderBy("createdAt", Query.Direction.DESCENDING)
-            .limit(30)
+            .limit(50)
             .get()
             .await()
             .toObjects(AttendanceRecord::class.java)
+            .sortedByDescending { it.createdAt.seconds }
     }
 
     suspend fun submitLeaveRequest(request: LeaveRequest): Result<String> = runCatching {
