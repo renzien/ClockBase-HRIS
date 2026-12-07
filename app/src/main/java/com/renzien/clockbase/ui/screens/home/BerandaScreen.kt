@@ -526,23 +526,10 @@ fun BerandaScreen(
         item {
             StaggeredEntrance(index = 0) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Layanan Karyawan",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = "10 Modul HRIS",
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                color = ClockBaseColors.DeepCyan,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                    }
+                    Text(
+                        text = "Layanan",
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     Spacer(Modifier.height(10.dp))
                     ClockBaseCard(padding = 12.dp) {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
