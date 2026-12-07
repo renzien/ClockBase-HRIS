@@ -6,6 +6,7 @@ import com.renzien.clockbase.data.model.AnnouncementItem
 import com.renzien.clockbase.data.model.AttendanceRecord
 import com.renzien.clockbase.data.model.CompanyConfig
 import com.renzien.clockbase.data.model.Employee
+import com.renzien.clockbase.data.model.KasbonRequest
 import com.renzien.clockbase.data.model.LeaveRequest
 import com.renzien.clockbase.data.model.OvertimeRequest
 import com.renzien.clockbase.data.model.ReimburseClaim
@@ -66,16 +67,62 @@ class FirestoreService(
         doc.id
     }
 
+    suspend fun getLeaveRequests(uid: String): Result<List<LeaveRequest>> = runCatching {
+        db.collection("leave_requests")
+            .whereEqualTo("employeeUid", uid)
+            .limit(50)
+            .get()
+            .await()
+            .toObjects(LeaveRequest::class.java)
+            .sortedByDescending { it.createdAt.seconds }
+    }
+
     suspend fun submitOvertimeRequest(request: OvertimeRequest): Result<String> = runCatching {
         val doc = db.collection("overtimes").document()
         doc.set(request.copy(id = doc.id)).await()
         doc.id
     }
 
+    suspend fun getOvertimeRequests(uid: String): Result<List<OvertimeRequest>> = runCatching {
+        db.collection("overtimes")
+            .whereEqualTo("employeeUid", uid)
+            .limit(50)
+            .get()
+            .await()
+            .toObjects(OvertimeRequest::class.java)
+            .sortedByDescending { it.createdAt.seconds }
+    }
+
     suspend fun submitReimburseClaim(claim: ReimburseClaim): Result<String> = runCatching {
         val doc = db.collection("reimbursements").document()
         doc.set(claim.copy(id = doc.id)).await()
         doc.id
+    }
+
+    suspend fun getReimburseClaims(uid: String): Result<List<ReimburseClaim>> = runCatching {
+        db.collection("reimbursements")
+            .whereEqualTo("employeeUid", uid)
+            .limit(50)
+            .get()
+            .await()
+            .toObjects(ReimburseClaim::class.java)
+            .sortedByDescending { it.createdAt.seconds }
+    }
+
+    suspend fun submitKasbonRequest(request: KasbonRequest): Result<String> = runCatching {
+        val doc = db.collection("loans_kasbon").document()
+        doc.set(request.copy(id = doc.id)).await()
+        doc.id
+    }
+
+    suspend fun getKasbonRequests(uid: String): Result<List<KasbonRequest>> = runCatching {
+        db.collection("loans_kasbon")
+            .whereEqualTo("employeeUid", uid)
+            .limit(50)
+            .get()
+            .await()
+            .toObjects(KasbonRequest::class.java)
+            .sortedByDescending { it.createdAt.seconds }
     }
 
     suspend fun getAnnouncements(): Result<List<AnnouncementItem>> = runCatching {

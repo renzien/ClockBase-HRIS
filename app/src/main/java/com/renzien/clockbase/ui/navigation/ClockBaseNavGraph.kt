@@ -24,6 +24,16 @@ import com.renzien.clockbase.ui.screens.auth.OnboardingScreen
 import com.renzien.clockbase.ui.screens.auth.OtpVerificationScreen
 import com.renzien.clockbase.ui.screens.auth.SignUpScreen
 import com.renzien.clockbase.ui.screens.auth.SplashScreen
+import com.renzien.clockbase.ui.screens.finance.FinanceViewModel
+import com.renzien.clockbase.ui.screens.finance.KasbonScreen
+import com.renzien.clockbase.ui.screens.finance.LeaveFormScreen
+import com.renzien.clockbase.ui.screens.finance.LeaveScreen
+import com.renzien.clockbase.ui.screens.finance.OvertimeFormScreen
+import com.renzien.clockbase.ui.screens.finance.OvertimeScreen
+import com.renzien.clockbase.ui.screens.finance.PayrollPinGateScreen
+import com.renzien.clockbase.ui.screens.finance.PayslipScreen
+import com.renzien.clockbase.ui.screens.finance.ReimburseFormScreen
+import com.renzien.clockbase.ui.screens.finance.ReimburseScreen
 import com.renzien.clockbase.ui.screens.home.HomeViewModel
 import com.renzien.clockbase.ui.screens.home.MainShellScreen
 import com.renzien.clockbase.ui.screens.home.ModuleStagePreviewScreen
@@ -42,6 +52,15 @@ object Routes {
     const val ATTENDANCE_CONFIRM = "attendance_confirm"
     const val ATTENDANCE_SUCCESS = "attendance_success"
     const val ATTENDANCE_HISTORY = "attendance_history"
+    const val LEAVE = "leave"
+    const val LEAVE_FORM = "leave_form"
+    const val OVERTIME = "overtime"
+    const val OVERTIME_FORM = "overtime_form"
+    const val REIMBURSE = "reimburse"
+    const val REIMBURSE_FORM = "reimburse_form"
+    const val PAYSLIP_PIN = "payslip_pin"
+    const val PAYSLIP = "payslip"
+    const val KASBON = "kasbon"
     const val MODULE_PREVIEW = "module_preview/{moduleKey}"
 
     fun modulePreview(key: String) = "module_preview/$key"
@@ -52,7 +71,8 @@ object Routes {
 fun ClockBaseNavGraph(
     authViewModel: AuthViewModel = viewModel(),
     homeViewModel: HomeViewModel = viewModel(),
-    attendanceViewModel: AttendanceViewModel = viewModel()
+    attendanceViewModel: AttendanceViewModel = viewModel(),
+    financeViewModel: FinanceViewModel = viewModel()
 ) {
     val navController = rememberNavController()
     val authState by authViewModel.uiState.collectAsState()
@@ -162,6 +182,26 @@ fun ClockBaseNavGraph(
                                 navController.navigate(Routes.ATTENDANCE_CAMERA)
                             }
                             "absensi" -> navController.navigate(Routes.ATTENDANCE_HISTORY)
+                            "cuti" -> {
+                                financeViewModel.bindEmployee(homeState.employee)
+                                navController.navigate(Routes.LEAVE)
+                            }
+                            "lembur" -> {
+                                financeViewModel.bindEmployee(homeState.employee)
+                                navController.navigate(Routes.OVERTIME)
+                            }
+                            "reimburse" -> {
+                                financeViewModel.bindEmployee(homeState.employee)
+                                navController.navigate(Routes.REIMBURSE)
+                            }
+                            "slip_gaji" -> {
+                                financeViewModel.bindEmployee(homeState.employee)
+                                navController.navigate(Routes.PAYSLIP_PIN)
+                            }
+                            "kasbon" -> {
+                                financeViewModel.bindEmployee(homeState.employee)
+                                navController.navigate(Routes.KASBON)
+                            }
                             else -> navController.navigate(Routes.modulePreview(key))
                         }
                     },
@@ -235,6 +275,80 @@ fun ClockBaseNavGraph(
                         )
                         navController.navigate(Routes.ATTENDANCE_CAMERA)
                     }
+                )
+            }
+
+            composable(Routes.LEAVE) {
+                LeaveScreen(
+                    viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenForm = { navController.navigate(Routes.LEAVE_FORM) }
+                )
+            }
+
+            composable(Routes.LEAVE_FORM) {
+                LeaveFormScreen(
+                    viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() },
+                    onSubmitted = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.OVERTIME) {
+                OvertimeScreen(
+                    viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenForm = { navController.navigate(Routes.OVERTIME_FORM) }
+                )
+            }
+
+            composable(Routes.OVERTIME_FORM) {
+                OvertimeFormScreen(
+                    viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() },
+                    onSubmitted = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.REIMBURSE) {
+                ReimburseScreen(
+                    viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenForm = { navController.navigate(Routes.REIMBURSE_FORM) }
+                )
+            }
+
+            composable(Routes.REIMBURSE_FORM) {
+                ReimburseFormScreen(
+                    viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() },
+                    onSubmitted = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.PAYSLIP_PIN) {
+                PayrollPinGateScreen(
+                    viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() },
+                    onUnlocked = {
+                        navController.navigate(Routes.PAYSLIP) {
+                            popUpTo(Routes.PAYSLIP_PIN) { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            composable(Routes.PAYSLIP) {
+                PayslipScreen(
+                    viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.KASBON) {
+                KasbonScreen(
+                    viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() }
                 )
             }
 

@@ -116,3 +116,17 @@ data class NotificationItem(
     val timeLabel: String = "",
     val isUnread: Boolean = true
 )
+
+data class KasbonRequest(
+    val id: String = "",
+    val employeeUid: String = "",
+    val employeeName: String = "",
+    val amount: Long = 0L,
+    val adminFee: Long = 15_000L,
+    val tenorMonths: Int = 1,
+    val monthlyDeduction: Long = 0L,
+    val bankAccount: String = "",
+    val reason: String = "",
+    val status: String = "Menunggu", // Menunggu | Disetujui | Cair | Ditolak
+    val createdAt: Timestamp = Timestamp.now()
+)

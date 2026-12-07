@@ -4,6 +4,7 @@ import com.renzien.clockbase.data.model.AnnouncementItem
 import com.renzien.clockbase.data.model.AttendanceRecord
 import com.renzien.clockbase.data.model.CompanyConfig
 import com.renzien.clockbase.data.model.Employee
+import com.renzien.clockbase.data.model.KasbonRequest
 import com.renzien.clockbase.data.model.LeaveRequest
 import com.renzien.clockbase.data.model.OvertimeRequest
 import com.renzien.clockbase.data.model.ReimburseClaim
@@ -98,12 +99,36 @@ class ClockBaseRepository(
     }
 
     suspend fun submitLeave(request: LeaveRequest) = firestoreService.submitLeaveRequest(request)
+
+    suspend fun getLeaveRequests(): Result<List<LeaveRequest>> {
+        val uid = currentUid() ?: return Result.success(emptyList())
+        return firestoreService.getLeaveRequests(uid)
+    }
+
     suspend fun submitOvertime(request: OvertimeRequest) = firestoreService.submitOvertimeRequest(request)
+
+    suspend fun getOvertimeRequests(): Result<List<OvertimeRequest>> {
+        val uid = currentUid() ?: return Result.success(emptyList())
+        return firestoreService.getOvertimeRequests(uid)
+    }
+
     suspend fun submitReimburse(claim: ReimburseClaim, receiptFile: File?): Result<String> {
         val url = if (receiptFile != null && receiptFile.exists()) {
             val fileName = "${claim.employeeUid}_${System.currentTimeMillis()}.jpg"
             r2Service.uploadImage(receiptFile, "reimburse", fileName).getOrDefault("")
         } else ""
         return firestoreService.submitReimburseClaim(claim.copy(receiptUrl = url))
+    }
+
+    suspend fun getReimburseClaims(): Result<List<ReimburseClaim>> {
+        val uid = currentUid() ?: return Result.success(emptyList())
+        return firestoreService.getReimburseClaims(uid)
+    }
+
+    suspend fun submitKasbon(request: KasbonRequest) = firestoreService.submitKasbonRequest(request)
+
+    suspend fun getKasbonRequests(): Result<List<KasbonRequest>> {
+        val uid = currentUid() ?: return Result.success(emptyList())
+        return firestoreService.getKasbonRequests(uid)
     }
 }
