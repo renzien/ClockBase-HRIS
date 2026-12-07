@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClockBase HR Portal — PT. Renzien Interactive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- W01 · Auth View (Masuk HR Admin / Buat Akun HR Pertama) -->
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ClockBase</div>
+          <div class="brand-sub">HR Admin Portal · PT. Renzien Interactive</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button">Masuk HR Admin</button>
+        <button id="tab-register" class="auth-tab" type="button">Buat HR Admin Pertama</button>
+      </div>
+
+      <div id="auth-alert" class="alert hidden"></div>
+
+      <!-- Form Login HR -->
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="login-email">Email HR Admin</label>
+          <input id="login-email" type="email" required placeholder="hr@renzien.id" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-password">Kata Sandi</label>
+          <input id="login-password" type="password" required placeholder="Masukkan kata sandi" autocomplete="current-password" />
+        </div>
+        <button id="btn-login" class="btn btn-primary btn-full" type="submit">Masuk ke Portal HR</button>
+      </form>
+
+      <!-- Form Buat Akun HR Admin Pertama -->
+      <form id="register-hr-form" class="form-stack hidden">
+        <div class="info-banner">
+          Khusus inisialisasi <strong>1 akun HR Admin utama</strong>. Akun ini berwenang membuat akun karyawan dan mengelola seluruh portal.
+        </div>
+        <div class="field">
+          <label for="reg-name">Nama Lengkap HR Admin</label>
+          <input id="reg-name" type="text" required placeholder="Nadia Kusuma" />
+        </div>
+        <div class="field">
+          <label for="reg-email">Email Kantor HR</label>
+          <input id="reg-email" type="email" required placeholder="hr@renzien.id" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="reg-company">Perusahaan</label>
+            <input id="reg-company" type="text" required value="PT. Renzien Interactive" />
+          </div>
+          <div class="field">
+            <label for="reg-code">Kode Perusahaan</label>
+            <input id="reg-code" type="text" required value="RNZ-2026" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="reg-password">Kata Sandi (min. 8 karakter)</label>
+          <input id="reg-password" type="password" required minlength="8" placeholder="Minimal 8 karakter" />
+        </div>
+        <button id="btn-register-hr" class="btn btn-primary btn-full" type="submit">Buat Akun HR Admin &amp; Masuk</button>
+      </form>
+
+      <div class="auth-footer">Herghys Studio · ClockBase Web HR v1.0</div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Shell (W02 - W06) -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-lockup compact">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">ClockBase</div>
+            <div class="brand-sub">HR Admin Console</div>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Menu HR Portal">
+          <button class="nav-item active" data-page="dashboard" type="button">
+            <span>Dashboard Overview</span>
+            <span class="nav-code">W02</span>
+          </button>
+          <button class="nav-item" data-page="employees" type="button">
+            <span>Data Karyawan</span>
+            <span class="nav-code">W03</span>
+          </button>
+          <button class="nav-item" data-page="create-employee" type="button">
+            <span>Buat Akun Karyawan</span>
+            <span class="nav-code">W04</span>
+          </button>
+          <button class="nav-item" data-page="attendance" type="button">
+            <span>Monitoring Absensi</span>
+            <span class="nav-code">W05</span>
+          </button>
+          <button class="nav-item" data-page="payroll" type="button">
+            <span>Payroll, Pengumuman &amp; Setup</span>
+            <span class="nav-code">W06</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="admin-pill">
+          <div id="admin-avatar" class="avatar-circle">HR</div>
+          <div class="admin-meta">
+            <div id="admin-name" class="admin-name">HR Admin</div>
+            <div id="admin-email" class="admin-email">hr@renzien.id</div>
+          </div>
+        </div>
+        <button id="btn-logout" class="btn btn-outline-danger btn-full" type="button">Keluar Portal</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title" class="page-title">Dashboard Overview</h1>
+          <div id="page-subtitle" class="page-subtitle">Ringkasan kehadiran, persetujuan, dan aktivitas karyawan real-time</div>
+        </div>
+        <div class="topbar-actions">
+          <span id="company-chip" class="chip-badge">RNZ-2026 · PT. Renzien Interactive</span>
+          <button id="btn-refresh-all" class="btn btn-secondary" type="button">Muat Ulang Data</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- W02 · Dashboard Overview -->
+        <section id="page-dashboard" class="page-section">
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Karyawan Terdaftar</div>
+              <div id="kpi-employees" class="kpi-value">0</div>
+              <div class="kpi-foot">Akun aktif di Firestore</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Hadir Hari Ini</div>
+              <div id="kpi-attendance-today" class="kpi-value">0</div>
+              <div id="kpi-today-date" class="kpi-foot">WIB</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Menunggu Persetujuan</div>
+              <div id="kpi-pending" class="kpi-value">0</div>
+              <div class="kpi-foot">Cuti, Lembur, Reimburse &amp; Kasbon</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Total Klaim Reimburse</div>
+              <div id="kpi-reimburse" class="kpi-value">Rp 0</div>
+              <div class="kpi-foot">Akumulasi pengajuan masuk</div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-head">
+                <h2>Inbox Persetujuan Cepat</h2>
+                <span class="chip-badge" id="inbox-count-badge">0 Menunggu</span>
+              </div>
+              <div id="inbox-list" class="stack-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Grafik Kehadiran 7 Hari Terakhir</h2>
+                <span class="muted-text">Berdasarkan record Firestore</span>
+              </div>
+              <div id="attendance-chart" class="bar-chart"></div>
+              <hr class="divider" />
+              <div class="card-head">
+                <h3>Log Absensi Terbaru</h3>
+              </div>
+              <div id="recent-attendance-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- W03 · Data Karyawan -->
+        <section id="page-employees" class="page-section hidden">
+          <div class="card">
+            <div class="toolbar">
+              <input id="emp-search" class="search-input" type="search" placeholder="Cari nama, ID, email, atau jabatan..." />
+              <select id="emp-dept-filter" class="select-input">
+                <option value="ALL">Semua Departemen</option>
+              </select>
+              <button id="btn-go-create-emp" class="btn btn-primary" type="button">+ Buat Akun Karyawan</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Karyawan</th>
+                    <th>ID &amp; Role</th>
+                    <th>Jabatan &amp; Divisi</th>
+                    <th>Cuti &amp; PTKP</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="employees-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- W04 · Input & Buat Akun Karyawan -->
+        <section id="page-create-employee" class="page-section hidden">
+          <div class="two-col-grid equal">
+            <div class="card">
+              <div class="card-head">
+                <h2>Buat Akun Karyawan Baru</h2>
+                <span class="chip-badge">Otomatis Firebase Auth + Firestore</span>
+              </div>
+              <p class="muted-text" style="margin-bottom:14px;">
+                Anda tetap login sebagai HR Admin saat membuat akun. Kredensial yang dibuat di bawah langsung bisa dipakai karyawan login di aplikasi Android <strong>ClockBase</strong>.
+              </p>
+              <form id="create-employee-form" class="form-stack">
+                <div class="field-row">
+                  <div class="field">
+                    <label for="new-fullname">Nama Lengkap *</label>
+                    <input id="new-fullname" type="text" required placeholder="Carlene Lim Haris" />
+                  </div>
+                  <div class="field">
+                    <label for="new-emp-id">ID Karyawan *</label>
+                    <input id="new-emp-id" type="text" required placeholder="RNZ-001" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="new-email">Email Login *</label>
+                    <input id="new-email" type="email" required placeholder="nama@renzien.id" />
+                  </div>
+                  <div class="field">
+                    <label for="new-password">Kata Sandi Awal *</label>
+                    <div class="input-action-group">
+                      <input id="new-password" type="text" required minlength="8" placeholder="Min. 8 karakter" />
+                      <button id="btn-gen-pass" class="btn btn-secondary" type="button">Acak</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="new-job">Jabatan *</label>
+                    <input id="new-job" type="text" required placeholder="UI/UX Designer" />
+                  </div>
+                  <div class="field">
+                    <label for="new-dept">Departemen *</label>
+                    <input id="new-dept" type="text" required placeholder="Product &amp; Design" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="new-role">Peran Akun (Role)</label>
+                    <select id="new-role">
+                      <option value="EMPLOYEE">EMPLOYEE (Karyawan)</option>
+                      <option value="MANAGER">MANAGER (Atasan)</option>
+                      <option value="HR_ADMIN">HR_ADMIN (Akses Web Portal)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="new-ptkp">Status Pajak PTKP</label>
+                    <select id="new-ptkp">
+                      <option value="TK/0">TK/0</option>
+                      <option value="K/0">K/0</option>
+                      <option value="K/1">K/1</option>
+                      <option value="K/2">K/2</option>
+                      <option value="K/3">K/3</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="new-nik">NIK KTP</label>
+                    <input id="new-nik" type="text" placeholder="3171 0000 0000 0001" />
+                  </div>
+                  <div class="field">
+                    <label for="new-npwp">NPWP</label>
+                    <input id="new-npwp" type="text" placeholder="3171 0000 0000 0001" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="new-bank">Rekening Payroll</label>
+                    <input id="new-bank" type="text" placeholder="Bank BCA · 1234567890" />
+                  </div>
+                  <div class="field">
+                    <label for="new-pin">PIN Slip Gaji (6 Digit)</label>
+                    <input id="new-pin" type="text" value="123456" maxlength="6" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="new-bpjs-kes">No. BPJS Kesehatan</label>
+                    <input id="new-bpjs-kes" type="text" placeholder="0002 1849 5510 2" />
+                  </div>
+                  <div class="field">
+                    <label for="new-bpjs-tk">No. BPJS Ketenagakerjaan</label>
+                    <input id="new-bpjs-tk" type="text" placeholder="2104 8819 302" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="new-leave-quota">Kuota Cuti Tahunan (Hari)</label>
+                  <input id="new-leave-quota" type="number" value="12" min="0" max="30" />
+                </div>
+                <button id="btn-create-emp" class="btn btn-primary btn-full" type="submit">Buat Akun &amp; Simpan ke Firebase</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Kartu Kredensial Karyawan</h2>
+              </div>
+              <div id="created-cred-empty" class="empty-box">
+                Setelah akun karyawan berhasil dibuat, detail login (Email, Password, Role &amp; Kode Perusahaan) akan muncul di sini agar mudah dibagikan ke karyawan.
+              </div>
+              <div id="created-cred-card" class="cred-box hidden">
+                <div class="status-pill success">Akun Aktif &amp; Siap Login di Android</div>
+                <h3 id="cred-name" style="margin-top:10px;">-</h3>
+                <p id="cred-role" class="muted-text">-</p>
+                <div class="cred-rows">
+                  <div><span>Email Login</span><strong id="cred-email">-</strong></div>
+                  <div><span>Kata Sandi</span><strong id="cred-pass">-</strong></div>
+                  <div><span>Kode Perusahaan</span><strong id="cred-company">RNZ-2026</strong></div>
+                  <div><span>PIN Slip Gaji</span><strong id="cred-pin">123456</strong></div>
+                </div>
+                <button id="btn-copy-cred" class="btn btn-primary btn-full" type="button">Salin Kredensial Login</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- W05 · Monitoring Absensi (Master-Detail) -->
+        <section id="page-attendance" class="page-section hidden">
+          <div class="master-detail">
+            <div class="card">
+              <div class="toolbar">
+                <input id="att-date-filter" class="select-input" type="date" />
+                <select id="att-status-filter" class="select-input">
+                  <option value="ALL">Semua Status</option>
+                  <option value="Tepat Waktu">Tepat Waktu</option>
+                  <option value="Mode WFA">Mode WFA</option>
+                  <option value="Telat">Telat</option>
+                </select>
+                <button id="btn-clear-att-filter" class="btn btn-secondary" type="button">Tampilkan Semua</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Nama Karyawan</th>
+                      <th>Masuk / Pulang</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendance-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card detail-drawer">
+              <div class="card-head">
+                <h2>Detail Bukti Absensi</h2>
+              </div>
+              <div id="att-detail-empty" class="empty-box">
+                Klik salah satu baris absensi di tabel sebelah kiri untuk memeriksa foto selfie Cloudflare, koordinat GPS, dan alamat lokasi.
+              </div>
+              <div id="att-detail-body" class="hidden">
+                <img id="att-detail-photo" class="selfie-preview" alt="Foto Selfie Kehadiran" />
+                <div id="att-detail-nophoto" class="empty-box hidden" style="margin-bottom:12px;">Belum ada foto selfie terlampir.</div>
+                <div class="detail-meta">
+                  <h3 id="att-detail-name">-</h3>
+                  <div id="att-detail-badge" style="margin:6px 0 12px;"></div>
+                  <p><strong>Tanggal:</strong> <span id="att-detail-date">-</span></p>
+                  <p><strong>Clock In:</strong> <span id="att-detail-in">-</span> · <strong>Clock Out:</strong> <span id="att-detail-out">-</span></p>
+                  <p><strong>Alamat GPS:</strong> <span id="att-detail-address">-</span></p>
+                  <p><strong>Koordinat:</strong> <span id="att-detail-coords">-</span></p>
+                  <a id="att-detail-maps" class="btn btn-secondary btn-full" href="#" target="_blank" rel="noopener" style="margin-top:12px;">Buka Lokasi di Google Maps</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- W06 · Payroll, Pengumuman & Pengaturan -->
+        <section id="page-payroll" class="page-section hidden">
+          <div class="two-col-grid equal">
+            <div class="card">
+              <div class="card-head">
+                <h2>Pengajuan &amp; Rekap Payroll</h2>
+                <button id="btn-export-csv" class="btn btn-primary" type="button">Export CSV Payroll</button>
+              </div>
+              <div class="toolbar">
+                <select id="pay-type-filter" class="select-input">
+                  <option value="ALL">Semua Pengajuan</option>
+                  <option value="Reimburse">Reimburse (Klaim Struk)</option>
+                  <option value="Cuti">Cuti &amp; Izin</option>
+                  <option value="Lembur">Lembur</option>
+                  <option value="Kasbon">Kasbon (EWA)</option>
+                </select>
+              </div>
+              <div id="payroll-requests-list" class="stack-list"></div>
+            </div>
+
+            <div class="stack-col">
+              <div class="card">
+                <div class="card-head">
+                  <h2>Terbitkan Pengumuman Perusahaan</h2>
+                </div>
+                <form id="announcement-form" class="form-stack">
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="ann-category">Kategori</label>
+                      <select id="ann-category">
+                        <option value="HR Event">HR Event</option>
+                        <option value="Kebijakan">Kebijakan</option>
+                        <option value="Kesehatan">Kesehatan</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="ann-date">Waktu Acara / Berlaku</label>
+                      <input id="ann-date" type="text" required placeholder="Jumat, 18 Des 2026 · 10:00 WIB" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ann-title">Judul Pengumuman</label>
+                    <input id="ann-title" type="text" required placeholder="Townhall Q4 &amp; Apresiasi Karyawan" />
+                  </div>
+                  <div class="field">
+                    <label for="ann-location">Lokasi / Penanggung Jawab</label>
+                    <input id="ann-location" type="text" placeholder="CoHive Menara Tekno Lt. 12" />
+                  </div>
+                  <div class="field">
+                    <label for="ann-content">Isi Lengkap</label>
+                    <textarea id="ann-content" rows="3" required placeholder="Tulis isi pengumuman yang akan langsung tampil di aplikasi Android ClockBase..."></textarea>
+                  </div>
+                  <label class="checkbox-row">
+                    <input id="ann-pinned" type="checkbox" checked />
+                    <span>Sematkan di bagian atas Beranda Android</span>
+                  </label>
+                  <button class="btn btn-primary btn-full" type="submit">Terbitkan Pengumuman</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2>Pengaturan Geofence Kantor (RNZ-2026)</h2>
+                </div>
+                <form id="company-form" class="form-stack">
+                  <div class="field">
+                    <label for="cfg-name">Nama Perusahaan</label>
+                    <input id="cfg-name" type="text" required />
+                  </div>
+                  <div class="field">
+                    <label for="cfg-address">Alamat Kantor</label>
+                    <input id="cfg-address" type="text" required />
+                  </div>
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="cfg-lat">Latitude Kantor</label>
+                      <input id="cfg-lat" type="number" step="any" required />
+                    </div>
+                    <div class="field">
+                      <label for="cfg-lng">Longitude Kantor</label>
+                      <input id="cfg-lng" type="number" step="any" required />
+                    </div>
+                  </div>
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="cfg-radius">Radius GPS Maks (Meter)</label>
+                      <input id="cfg-radius" type="number" min="10" max="5000" required />
+                    </div>
+                    <div class="field">
+                      <label for="cfg-shift">Label Shift Reguler</label>
+                      <input id="cfg-shift" type="text" required />
+                    </div>
+                  </div>
+                  <button class="btn btn-secondary btn-full" type="submit">Simpan Pengaturan Kantor</button>
+                </form>
+              </div>
+
+              <div class="card danger-card">
+                <div class="card-head">
+                  <h2>Zona Berbahaya · Reset Data Transaksi</h2>
+                </div>
+                <p class="muted-text" style="margin-bottom:12px;">
+                  Menghapus seluruh dokumen transaksi tes di Firestore (<code>attendances</code>, <code>leave_requests</code>, <code>overtimes</code>, <code>reimbursements</code>, <code>loans_kasbon</code>, <code>tasks</code>, <code>spaces_bookings</code>, <code>announcements</code>). Akun karyawan tidak dihapus.
+                </p>
+                <button id="btn-reset-firestore" class="btn btn-outline-danger btn-full" type="button">Bersihkan Semua Data Transaksi Tes Firestore</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Edit Karyawan (W03) -->
+  <div id="edit-emp-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h2>Edit Data Karyawan</h2>
+        <button id="close-edit-emp" class="btn btn-secondary" type="button">Tutup</button>
+      </div>
+      <form id="edit-emp-form" class="form-stack">
+        <input id="edit-uid" type="hidden" />
+        <div class="field">
+          <label for="edit-fullname">Nama Lengkap</label>
+          <input id="edit-fullname" type="text" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="edit-job">Jabatan</label>
+            <input id="edit-job" type="text" required />
+          </div>
+          <div class="field">
+            <label for="edit-dept">Departemen</label>
+            <input id="edit-dept" type="text" required />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="edit-role">Role</label>
+            <select id="edit-role">
+              <option value="EMPLOYEE">EMPLOYEE</option>
+              <option value="MANAGER">MANAGER</option>
+              <option value="HR_ADMIN">HR_ADMIN</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-ptkp">PTKP</label>
+            <select id="edit-ptkp">
+              <option value="TK/0">TK/0</option>
+              <option value="K/0">K/0</option>
+              <option value="K/1">K/1</option>
+              <option value="K/2">K/2</option>
+              <option value="K/3">K/3</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="edit-leave">Sisa Cuti Tahunan</label>
+            <input id="edit-leave" type="number" min="0" max="30" required />
+          </div>
+          <div class="field">
+            <label for="edit-pin">PIN Slip Gaji</label>
+            <input id="edit-pin" type="text" maxlength="6" required />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" type="submit">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Alasan Penolakan / Preview Struk -->
+  <div id="reject-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h2>Tolak Pengajuan</h2>
+        <button id="close-reject-modal" class="btn btn-secondary" type="button">Batal</button>
+      </div>
+      <form id="reject-form" class="form-stack">
+        <div class="field">
+          <label for="reject-reason-input">Alasan Penolakan (Tampil di HP Karyawan)</label>
+          <textarea id="reject-reason-input" rows="3" required placeholder="Tuliskan alasan penolakan..."></textarea>
+        </div>
+        <button class="btn btn-outline-danger btn-full" type="submit">Konfirmasi Penolakan</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
