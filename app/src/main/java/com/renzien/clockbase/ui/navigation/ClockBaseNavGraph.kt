@@ -24,6 +24,14 @@ import com.renzien.clockbase.ui.screens.auth.OnboardingScreen
 import com.renzien.clockbase.ui.screens.auth.OtpVerificationScreen
 import com.renzien.clockbase.ui.screens.auth.SignUpScreen
 import com.renzien.clockbase.ui.screens.auth.SplashScreen
+import com.renzien.clockbase.ui.screens.ess.AnnouncementDetailScreen
+import com.renzien.clockbase.ui.screens.ess.AnnouncementsScreen
+import com.renzien.clockbase.ui.screens.ess.BpjsDocumentsScreen
+import com.renzien.clockbase.ui.screens.ess.DirectoryScreen
+import com.renzien.clockbase.ui.screens.ess.EssViewModel
+import com.renzien.clockbase.ui.screens.ess.PersonalDataTaxScreen
+import com.renzien.clockbase.ui.screens.ess.SpacesScreen
+import com.renzien.clockbase.ui.screens.ess.TalentScreen
 import com.renzien.clockbase.ui.screens.finance.FinanceViewModel
 import com.renzien.clockbase.ui.screens.finance.KasbonScreen
 import com.renzien.clockbase.ui.screens.finance.LeaveFormScreen
@@ -61,8 +69,16 @@ object Routes {
     const val PAYSLIP_PIN = "payslip_pin"
     const val PAYSLIP = "payslip"
     const val KASBON = "kasbon"
+    const val SPACES = "spaces"
+    const val TALENT = "talent"
+    const val ANNOUNCEMENTS = "announcements"
+    const val ANNOUNCEMENT_DETAIL = "announcement_detail/{announcementId}"
+    const val DIRECTORY = "directory"
+    const val ESS_PERSONAL = "ess_personal"
+    const val ESS_BPJS = "ess_bpjs"
     const val MODULE_PREVIEW = "module_preview/{moduleKey}"
 
+    fun announcementDetail(id: String) = "announcement_detail/$id"
     fun modulePreview(key: String) = "module_preview/$key"
 }
 
@@ -72,12 +88,15 @@ fun ClockBaseNavGraph(
     authViewModel: AuthViewModel = viewModel(),
     homeViewModel: HomeViewModel = viewModel(),
     attendanceViewModel: AttendanceViewModel = viewModel(),
-    financeViewModel: FinanceViewModel = viewModel()
+    financeViewModel: FinanceViewModel = viewModel(),
+    essViewModel: EssViewModel = viewModel()
 ) {
     val navController = rememberNavController()
     val authState by authViewModel.uiState.collectAsState()
     val homeState by homeViewModel.uiState.collectAsState()
     val attendanceState by attendanceViewModel.uiState.collectAsState()
+    val financeState by financeViewModel.uiState.collectAsState()
+    val essState by essViewModel.uiState.collectAsState()
 
     SharedTransitionLayout {
         NavHost(
@@ -170,6 +189,8 @@ fun ClockBaseNavGraph(
             composable(Routes.DASHBOARD) {
                 MainShellScreen(
                     homeViewModel = homeViewModel,
+                    essViewModel = essViewModel,
+                    financeState = financeState,
                     onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
                     onOpenModule = { key ->
                         when (key) {
@@ -202,8 +223,35 @@ fun ClockBaseNavGraph(
                                 financeViewModel.bindEmployee(homeState.employee)
                                 navController.navigate(Routes.KASBON)
                             }
+                            "spaces" -> {
+                                essViewModel.bindEmployee(homeState.employee)
+                                essViewModel.clearMessages()
+                                navController.navigate(Routes.SPACES)
+                            }
+                            "talent" -> {
+                                essViewModel.bindEmployee(homeState.employee)
+                                navController.navigate(Routes.TALENT)
+                            }
+                            "pengumuman" -> navController.navigate(Routes.ANNOUNCEMENTS)
+                            "direktori" -> {
+                                essViewModel.bindEmployee(homeState.employee)
+                                navController.navigate(Routes.DIRECTORY)
+                            }
                             else -> navController.navigate(Routes.modulePreview(key))
                         }
+                    },
+                    onOpenPersonalEss = {
+                        essViewModel.bindEmployee(homeState.employee)
+                        essViewModel.clearMessages()
+                        navController.navigate(Routes.ESS_PERSONAL)
+                    },
+                    onOpenBpjsDocs = {
+                        essViewModel.bindEmployee(homeState.employee)
+                        navController.navigate(Routes.ESS_BPJS)
+                    },
+                    onOpenDirectory = {
+                        essViewModel.bindEmployee(homeState.employee)
+                        navController.navigate(Routes.DIRECTORY)
                     },
                     onLogout = {
                         authViewModel.logout {
@@ -348,6 +396,73 @@ fun ClockBaseNavGraph(
             composable(Routes.KASBON) {
                 KasbonScreen(
                     viewModel = financeViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.SPACES) {
+                SpacesScreen(
+                    essState = essState,
+                    onLoadBookings = essViewModel::loadSpaceBookings,
+                    onBookSpace = essViewModel::bookSpace,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.TALENT) {
+                TalentScreen(
+                    essState = essState,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.ANNOUNCEMENTS) {
+                AnnouncementsScreen(
+                    announcements = homeState.announcements,
+                    readIds = essState.acknowledgedAnnouncementIds,
+                    onBack = { navController.popBackStack() },
+                    onOpenDetail = { id -> navController.navigate(Routes.announcementDetail(id)) }
+                )
+            }
+
+            composable(
+                route = Routes.ANNOUNCEMENT_DETAIL,
+                arguments = listOf(navArgument("announcementId") { type = NavType.StringType })
+            ) { entry ->
+                val id = entry.arguments?.getString("announcementId").orEmpty()
+                val item = homeState.announcements.firstOrNull { it.id == id }
+                AnnouncementDetailScreen(
+                    announcement = item,
+                    isRead = id in essState.acknowledgedAnnouncementIds,
+                    onToggleRead = essViewModel::toggleAnnouncementRead,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.DIRECTORY) {
+                DirectoryScreen(
+                    essState = essState,
+                    onLoadDirectory = essViewModel::loadDirectory,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.ESS_PERSONAL) {
+                PersonalDataTaxScreen(
+                    essState = essState,
+                    onClearMessages = essViewModel::clearMessages,
+                    onSaveEss = { nik, npwp, ptkp, bank ->
+                        essViewModel.savePersonalEss(nik, npwp, ptkp, bank) {
+                            homeViewModel.loadDashboardData()
+                        }
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(Routes.ESS_BPJS) {
+                BpjsDocumentsScreen(
+                    employee = essState.employee,
                     onBack = { navController.popBackStack() }
                 )
             }

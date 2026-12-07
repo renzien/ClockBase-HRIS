@@ -8,6 +8,8 @@ import com.renzien.clockbase.data.model.KasbonRequest
 import com.renzien.clockbase.data.model.LeaveRequest
 import com.renzien.clockbase.data.model.OvertimeRequest
 import com.renzien.clockbase.data.model.ReimburseClaim
+import com.renzien.clockbase.data.model.SpaceBooking
+import com.renzien.clockbase.data.model.TaskItem
 import com.renzien.clockbase.data.remote.CloudflareR2Service
 import com.renzien.clockbase.data.remote.FirebaseAuthService
 import com.renzien.clockbase.data.remote.FirestoreService
@@ -130,5 +132,27 @@ class ClockBaseRepository(
     suspend fun getKasbonRequests(): Result<List<KasbonRequest>> {
         val uid = currentUid() ?: return Result.success(emptyList())
         return firestoreService.getKasbonRequests(uid)
+    }
+
+    suspend fun saveEmployeeProfile(employee: Employee): Result<Unit> =
+        firestoreService.saveEmployeeProfile(employee)
+
+    suspend fun getAllEmployees(): Result<List<Employee>> =
+        firestoreService.getAllEmployees()
+
+    suspend fun saveTask(task: TaskItem): Result<String> =
+        firestoreService.saveTask(task)
+
+    suspend fun getTasks(): Result<List<TaskItem>> {
+        val uid = currentUid() ?: return Result.success(emptyList())
+        return firestoreService.getTasks(uid)
+    }
+
+    suspend fun submitSpaceBooking(booking: SpaceBooking): Result<String> =
+        firestoreService.submitSpaceBooking(booking)
+
+    suspend fun getSpaceBookings(): Result<List<SpaceBooking>> {
+        val uid = currentUid() ?: return Result.success(emptyList())
+        return firestoreService.getSpaceBookings(uid)
     }
 }

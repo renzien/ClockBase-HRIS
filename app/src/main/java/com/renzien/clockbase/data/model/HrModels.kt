@@ -1,6 +1,7 @@
 package com.renzien.clockbase.data.model
 
 import com.google.firebase.Timestamp
+import com.google.firebase.firestore.PropertyName
 
 data class CompanyConfig(
     val code: String = "RNZ-2026",
@@ -128,5 +129,29 @@ data class KasbonRequest(
     val bankAccount: String = "",
     val reason: String = "",
     val status: String = "Menunggu", // Menunggu | Disetujui | Cair | Ditolak
+    val createdAt: Timestamp = Timestamp.now()
+)
+
+data class TaskItem(
+    val id: String = "",
+    val employeeUid: String = "",
+    val title: String = "",
+    val category: String = "UI/UX",
+    val priority: String = "Sedang", // Tinggi | Sedang | Rendah
+    val dueDate: String = "Hari Ini",
+    @get:PropertyName("isDone")
+    val isDone: Boolean = false,
+    val createdAt: Timestamp = Timestamp.now()
+)
+
+data class SpaceBooking(
+    val id: String = "",
+    val employeeUid: String = "",
+    val employeeName: String = "",
+    val spaceName: String = "",
+    val date: String = "",
+    val timeSlot: String = "",
+    val purpose: String = "",
+    val status: String = "Terkonfirmasi",
     val createdAt: Timestamp = Timestamp.now()
 )

@@ -10,6 +10,8 @@ import com.renzien.clockbase.data.model.KasbonRequest
 import com.renzien.clockbase.data.model.LeaveRequest
 import com.renzien.clockbase.data.model.OvertimeRequest
 import com.renzien.clockbase.data.model.ReimburseClaim
+import com.renzien.clockbase.data.model.SpaceBooking
+import com.renzien.clockbase.data.model.TaskItem
 import kotlinx.coroutines.tasks.await
 
 class FirestoreService(
@@ -132,5 +134,49 @@ class FirestoreService(
             .get()
             .await()
             .toObjects(AnnouncementItem::class.java)
+    }
+
+    suspend fun saveTask(task: TaskItem): Result<String> = runCatching {
+        val doc = if (task.id.isNotBlank()) {
+            db.collection("tasks").document(task.id)
+        } else {
+            db.collection("tasks").document()
+        }
+        doc.set(task.copy(id = doc.id)).await()
+        doc.id
+    }
+
+    suspend fun getTasks(uid: String): Result<List<TaskItem>> = runCatching {
+        db.collection("tasks")
+            .whereEqualTo("employeeUid", uid)
+            .limit(50)
+            .get()
+            .await()
+            .toObjects(TaskItem::class.java)
+            .sortedByDescending { it.createdAt.seconds }
+    }
+
+    suspend fun submitSpaceBooking(booking: SpaceBooking): Result<String> = runCatching {
+        val doc = db.collection("spaces_bookings").document()
+        doc.set(booking.copy(id = doc.id)).await()
+        doc.id
+    }
+
+    suspend fun getSpaceBookings(uid: String): Result<List<SpaceBooking>> = runCatching {
+        db.collection("spaces_bookings")
+            .whereEqualTo("employeeUid", uid)
+            .limit(50)
+            .get()
+            .await()
+            .toObjects(SpaceBooking::class.java)
+            .sortedByDescending { it.createdAt.seconds }
+    }
+
+    suspend fun getAllEmployees(): Result<List<Employee>> = runCatching {
+        db.collection("employees")
+            .limit(50)
+            .get()
+            .await()
+            .toObjects(Employee::class.java)
     }
 }
