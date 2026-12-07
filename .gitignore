@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firebase & Secrets (JANGAN pernah di-push ke GitHub)
+app/google-services.json
+local.properties
+*.jks
+*.keystore
+.env
